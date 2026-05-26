@@ -8,14 +8,15 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { GiftPreview } from "./GiftPreview";
+import { TemplateSelector } from "./TemplateSelector";
 import { useState } from "react";
 import { useCsrf } from "@/hooks/useCsrf";
 import styles from "./CreateGiftForm.module.css";
 
-type Step = "form" | "preview";
+type Step = "template" | "form" | "preview";
 
 export function CreateGiftForm() {
-  const [step, setStep] = useState<Step>("form");
+  const [step, setStep] = useState<Step>("template");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [usdcEquivalent, setUsdcEquivalent] = useState("…");
@@ -28,6 +29,7 @@ export function CreateGiftForm() {
     register,
     handleSubmit,
     getValues,
+    setValue,
     formState: { errors },
   } = useForm<CreateGiftInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -35,6 +37,13 @@ export function CreateGiftForm() {
     defaultValues: { paymentProvider: "paystack", recipientIsRegistered: true },
     mode: "onBlur",
   });
+
+  const onTemplateSelect = (template: import("@/data/giftTemplates").GiftTemplate) => {
+    if (template.message) {
+      setValue("message", template.message);
+    }
+    setStep("form");
+  };
 
   // Step 1 → Step 2: fetch USDC estimate then show preview
   const onFormSubmit = async (data: CreateGiftInput) => {
@@ -132,10 +141,19 @@ export function CreateGiftForm() {
     );
   }
 
+  if (step === "template") {
+    return <TemplateSelector onSelect={onTemplateSelect} />;
+  }
+
   return (
     <>
       <form className={styles.form} onSubmit={handleSubmit(onFormSubmit as Parameters<typeof handleSubmit>[0])} noValidate>
-        <h2 className={styles.title}>Send a Gift</h2>
+        <div className={styles.formHeader}>
+          <button type="button" className={styles.backLink} onClick={() => setStep("template")}>
+            ← Change template
+          </button>
+          <h2 className={styles.title}>Send a Gift</h2>
+        </div>
 
         <Input
           label="Recipient's Name"
