@@ -30,6 +30,9 @@ export const serverConfig = {
     apiKey: env.TERMII_API_KEY,
     senderId: env.TERMII_SENDER_ID,
   },
+  resend: {
+    apiKey: env.RESEND_API_KEY ?? "",
+  },
   redis: {
     url: env.REDIS_URL,
   },

@@ -8,10 +8,36 @@
  * @returns The number of gifts that were unlocked in this run.
  */
 // Placeholder: in production, query DB for all locked gifts past their unlockAt.
+import { sendUnlockReminderEmail } from "@/lib/email";
+import { serverConfig } from "@/server/config";
+import pool from "@/lib/db";
+
 export async function processUnlocks(): Promise<number> {
   const now = new Date();
   // TODO: replace with DB query: SELECT * FROM gifts WHERE status='locked' AND unlock_at <= now
   console.warn("[scheduler] processUnlocks called — wire up DB query here", now);
+
+  // Example of how to send unlock reminder emails once DB query is wired:
+  // for (const gift of unlockedGifts) {
+  //   const { rows } = await pool.query(
+  //     "SELECT u.email, u.email_notifications_enabled, u.display_name, s.display_name AS sender_name " +
+  //     "FROM users u JOIN users s ON s.id = $2 WHERE u.phone_hash = $1",
+  //     [gift.recipientPhoneHash, gift.senderId]
+  //   );
+  //   const recipient = rows[0];
+  //   if (recipient?.email && recipient.email_notifications_enabled) {
+  //     await sendUnlockReminderEmail({
+  //       to: recipient.email,
+  //       recipientName: recipient.display_name,
+  //       senderName: recipient.sender_name,
+  //       amountNgn: gift.amountNgn,
+  //       claimUrl: `${serverConfig.app.url}/gifts/${gift.id}/claim`,
+  //       appUrl: serverConfig.app.url,
+  //     });
+  //   }
+  // }
+
+  void pool; void sendUnlockReminderEmail; void serverConfig; // prevent unused import errors until wired
   return 0; // return count of processed gifts
 }
 

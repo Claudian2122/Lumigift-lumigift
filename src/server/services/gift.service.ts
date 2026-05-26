@@ -7,6 +7,7 @@ import { serverConfig } from "@/server/config";
 import { assertValidTransition } from "./gift-state-machine";
 import { createGiftInvitation } from "./invitation.service";
 import { sendGiftInvitation } from "@/lib/sms";
+import { sendGiftReceivedEmail } from "@/lib/email";
 import { stripHtmlTags } from "@/lib/sanitize";
 import { createAuditLog } from "./audit.service";
 
@@ -140,6 +141,34 @@ export async function createGift(
     callbackUrl: `${serverConfig.app.url}/api/payments/callback?giftId=${id}`,
     metadata: { giftId: id, senderId },
   });
+
+  // Notify recipient via email if they have one and haven't opted out
+  if (recipientIsRegistered) {
+    pool
+      .query<{ email: string | null; email_notifications_enabled: boolean; display_name: string }>(
+        "SELECT email, email_notifications_enabled, display_name FROM users WHERE phone_hash = $1 LIMIT 1",
+        [hashPhone(input.recipientPhone)]
+      )
+      .then(async ({ rows }) => {
+        const recipient = rows[0];
+        if (recipient?.email && recipient.email_notifications_enabled) {
+          const senderRows = await pool.query<{ display_name: string }>(
+            "SELECT display_name FROM users WHERE id = $1",
+            [senderId]
+          );
+          const senderName = senderRows.rows[0]?.display_name ?? "Someone";
+          sendGiftReceivedEmail({
+            to: recipient.email,
+            recipientName: recipient.display_name,
+            senderName,
+            amountNgn: input.amountNgn,
+            unlockAt: new Date(input.unlockAt),
+            appUrl: serverConfig.app.url,
+          }).catch((err) => console.error("[gift] sendGiftReceivedEmail failed:", err));
+        }
+      })
+      .catch((err) => console.error("[gift] email lookup failed:", err));
+  }
 
   return { gift, paymentUrl: payment.authorizationUrl };
 }
