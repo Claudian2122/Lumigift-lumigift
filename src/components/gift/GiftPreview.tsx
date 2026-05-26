@@ -1,8 +1,8 @@
 "use client";
 
-import { format } from "date-fns";
 import type { CreateGiftInput } from "@/types/schemas";
 import { Button } from "@/components/ui/Button";
+import { GiftPreviewCard } from "./GiftPreviewCard";
 import styles from "./GiftPreview.module.css";
 
 interface GiftPreviewProps {
@@ -22,45 +22,14 @@ export function GiftPreview({
   loading,
   error,
 }: GiftPreviewProps) {
-  const unlockDate = format(
-    new Date(data.unlockAt),
-    "MMM d, yyyy 'at' h:mm a"
-  );
-
   return (
     <div className={styles.preview}>
       <h2 className={styles.title}>Review Your Gift</h2>
       <p className={styles.subtitle}>
-        Please confirm the details before proceeding to payment.
+        This is how your recipient will see the gift. Confirm to proceed to payment.
       </p>
 
-      <dl className={styles.details}>
-        <div className={styles.row}>
-          <dt>Recipient</dt>
-          <dd>{data.recipientName}</dd>
-        </div>
-        <div className={styles.row}>
-          <dt>Phone</dt>
-          <dd>{data.recipientPhone}</dd>
-        </div>
-        <div className={styles.row}>
-          <dt>Amount</dt>
-          <dd>
-            ₦{data.amountNgn.toLocaleString("en-NG")}
-            <span className={styles.usdc}> ≈ {usdcEquivalent} USDC</span>
-          </dd>
-        </div>
-        <div className={styles.row}>
-          <dt>Unlocks</dt>
-          <dd>{unlockDate}</dd>
-        </div>
-        {data.message && (
-          <div className={styles.row}>
-            <dt>Message</dt>
-            <dd className={styles.message}>{data.message}</dd>
-          </div>
-        )}
-      </dl>
+      <GiftPreviewCard data={data} usdcEquivalent={usdcEquivalent} onEdit={onEdit} />
 
       {error && <p className={styles.error}>{error}</p>}
 
