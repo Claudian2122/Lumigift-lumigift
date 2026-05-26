@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useCsrf } from "@/hooks/useCsrf";
+import { useConfetti } from "@/hooks/useConfetti";
 import type { GiftStatus } from "@/types";
 import styles from "./ClaimButton.module.css";
 
@@ -15,6 +16,7 @@ interface ClaimButtonProps {
 export function ClaimButton({ giftId, recipientStellarKey, onStatusChange }: ClaimButtonProps) {
   const [error, setError] = useState<string | null>(null);
   const { csrfFetch } = useCsrf();
+  const { fire: fireConfetti } = useConfetti();
 
   const { mutate, isPending } = useMutation({
     mutationFn: async () => {
@@ -32,6 +34,7 @@ export function ClaimButton({ giftId, recipientStellarKey, onStatusChange }: Cla
     },
     onSuccess: () => {
       onStatusChange("claimed");
+      fireConfetti();
     },
     onError: (err: Error) => {
       onStatusChange("unlocked");
